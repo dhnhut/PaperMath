@@ -6,7 +6,7 @@ A parent prints a worksheet, the child writes on paper, and the parent takes a p
 
 This is also a portfolio project, so it is built like a real product: infrastructure as code, automated tests and AI tests, monitoring, and small releases.
 
-> **Status:** early development (phase 1). The repository has only setup files. Everything below describes the target design, and nothing here is built yet.
+> **Status:** early development (phase 1). Today there is a C# library that makes Year 5 worksheets, and a program that tests how well Azure reads handwriting. Everything else below is the target design.
 
 ---
 
@@ -70,7 +70,7 @@ The reasons for .NET on Azure are in [ADR 0001](docs/adr/0001-dotnet-on-azure.md
 
 ## Repository structure
 
-Only `packages/config` and `docs/adr` exist today. The other folders are added when they are needed.
+`apps/web`, `PaperMath.Api`, `infra` and the workflows do not exist yet. They are added when they are needed.
 
 ```
 .
@@ -82,7 +82,8 @@ Only `packages/config` and `docs/adr` exist today. The other folders are added w
 ├── tests/
 │   ├── PaperMath.Core.Tests/
 │   └── PaperMath.Api.Tests/
-├── evals/                        # handwriting and word problem tests
+├── evals/
+│   └── PaperMath.ReadingTest/    # worksheets and the handwriting test
 ├── packages/
 │   └── config/                   # shared eslint and tsconfig
 ├── infra/                        # Bicep files
@@ -110,15 +111,15 @@ pnpm install
 
 Run these from the repository root.
 
-| Command          | What it does                    |
-| ---------------- | ------------------------------- |
-| `pnpm lint`      | ESLint and Prettier             |
-| `pnpm format`    | Fixes the format of all files   |
-| `pnpm typecheck` | Checks TypeScript types         |
-| `pnpm test`      | Runs the web tests              |
-| `dotnet build`   | Builds the C# code (_planned_)  |
-| `dotnet test`    | Runs the C# tests (_planned_)   |
-| `dotnet format`  | Fixes the C# format (_planned_) |
+| Command          | What it does                  |
+| ---------------- | ----------------------------- |
+| `pnpm lint`      | ESLint and Prettier           |
+| `pnpm format`    | Fixes the format of all files |
+| `pnpm typecheck` | Checks TypeScript types       |
+| `pnpm test`      | Runs the web tests            |
+| `dotnet build`   | Builds the C# code            |
+| `dotnet test`    | Runs the C# tests             |
+| `dotnet format`  | Fixes the C# format           |
 
 ### Secrets
 
@@ -167,7 +168,7 @@ Before you finish a task, run:
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
-dotnet build && dotnet test   # when the C# projects exist
+dotnet build && dotnet test && dotnet format --verify-no-changes
 ```
 
 ---

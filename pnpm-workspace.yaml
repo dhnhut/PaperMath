@@ -6,5 +6,3 @@
 packages:
   - apps/*
   - packages/*
-  - infra
-  # - services/* # for the latter Python sprint

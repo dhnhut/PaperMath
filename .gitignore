@@ -5,7 +5,18 @@ CLAUDE.md
 .turbo/
 .vitest/
 *.local
-cdk.out/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# Secrets and private test data
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
 
 # Logs
 logs

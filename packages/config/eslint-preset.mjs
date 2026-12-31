@@ -10,7 +10,6 @@ export default defineConfig(
     ignores: [
       '**/node_modules/**',
       '**/dist/**',
-      '**/cdk.out/**',
       '**/.turbo/**',
       '**/*.generated.ts',
     ],

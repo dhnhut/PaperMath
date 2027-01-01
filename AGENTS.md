@@ -175,8 +175,8 @@ dotnet build && dotnet test && dotnet format --verify-no-changes
 
 ## Roadmap
 
-- [ ] **1. Test the risky part:** make one Year 5 worksheet and measure how well Azure reads about 20 finished pages
-- [ ] **2. MVP:** the full loop for four topics (place value, addition and subtraction, multiplication, division with remainders), New Zealand Year 5 first and then Year 4, with a child picker on a private site
+- [ ] **1. Test the risky part:** make one Year 6 worksheet and measure how well Azure reads about 20 finished pages
+- [ ] **2. MVP:** the full loop for four topics (place value, addition and subtraction, multiplication, division with remainders), New Zealand Year 6 first and then Year 7, with a child picker on a private site
 - [ ] **3. Ready to show:** parent login, monitoring, a cost limit and a demo video
 - [ ] **4. Improve:** more topics, and hints that never give the final answer
 - [ ] **5. Student accounts:** students see the whole curriculum and their progress

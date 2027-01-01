@@ -26,6 +26,6 @@ The product also changed. The hardest part is now reading a child's handwriting 
 ## Results of this choice
 
 - The AWS CDK, Lambda, Cognito, DynamoDB, Bedrock and Python parts of the old design are gone.
-- SymPy is not needed. Year 4 and Year 5 number questions are simple enough for plain C#.
+- SymPy is not needed. Year 6 and Year 7 number questions are simple enough for plain C#.
 - Payments and quotas are not part of the plan now.
 - **Risk:** we do not know yet how well Content Understanding reads children's handwriting. Phase 1 tests this first. If it is not good enough, only the reading part changes.

@@ -2,7 +2,7 @@
 
 This is phase 1 of the plan. It answers one question: how well does Azure read the answers that children write on paper?
 
-The program makes Year 5 worksheets, sends photos of finished pages to Azure Content Understanding, and counts how many answers were read correctly.
+The program makes Year 6 worksheets, sends photos of finished pages to Azure Content Understanding, and counts how many answers were read correctly.
 
 ## 1. Make the worksheets
 

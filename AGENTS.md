@@ -6,7 +6,7 @@ A parent prints a worksheet, the child writes on paper, and the parent takes a p
 
 This is also a portfolio project, so it is built like a real product: infrastructure as code, automated tests and AI tests, monitoring, and small releases.
 
-> **Status:** early development (phase 1). Today there is a C# library that makes Year 5 worksheets, and a program that tests how well Azure reads handwriting. Everything else below is the target design.
+> **Status:** early development (phase 1). Today there is a C# library that makes Year 6 worksheets, and a program that tests how well Azure reads handwriting. Everything else below is the target design.
 
 ---
 

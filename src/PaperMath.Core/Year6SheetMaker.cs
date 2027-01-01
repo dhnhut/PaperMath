@@ -3,9 +3,11 @@ using System.Globalization;
 namespace PaperMath.Core;
 
 /// <summary>
-/// Makes Year 5 number sheets for the New Zealand curriculum. The same sheet number always gives the same sheet.
+/// Makes Year 6 number sheets for the New Zealand curriculum. The same sheet number always gives the same sheet.
+/// Year 6 in the 2026 curriculum: numbers to a million, adding and subtracting any whole numbers, multiplying by
+/// a two-digit number (542 × 12), and dividing up to five digits by one digit with a remainder (1,283 ÷ 5).
 /// </summary>
-public static class Year5SheetMaker
+public static class Year6SheetMaker
 {
     public const int QuestionsPerSheet = 16;
 
@@ -24,24 +26,24 @@ public static class Year5SheetMaker
             RoundNumber(random),
             MoreOrLess(random),
             FromParts(random),
-            Add(random, 1_000, 10_000),
             Add(random, 10_000, 100_000),
-            Subtract(random, 1_000, 10_000),
+            Add(random, 100_000, 500_000),
             Subtract(random, 10_000, 100_000),
-            Multiply(random, 100, 1_000, 3, 10),
+            Subtract(random, 100_000, 1_000_000),
             Multiply(random, 1_000, 10_000, 3, 10),
-            Multiply(random, 12, 50, 11, 30),
             Multiply(random, 21, 100, 12, 60),
-            Divide(random, 20, 100),
-            Divide(random, 100, 1_000),
+            Multiply(random, 101, 500, 11, 30),
+            Multiply(random, 201, 1_000, 21, 100),
             Divide(random, 100, 1_000),
             Divide(random, 1_000, 10_000),
+            Divide(random, 1_000, 10_000),
+            Divide(random, 10_000, 90_000),
         ];
 
         var questions = items
             .Select((item, index) => new Question(index + 1, item.Topic, item.Text, item.Answers))
             .ToList();
-        return new Sheet(string.Create(CultureInfo.InvariantCulture, $"Y5-{sheetNumber:00}"), questions);
+        return new Sheet(string.Create(CultureInfo.InvariantCulture, $"Y6-{sheetNumber:00}"), questions);
     }
 
     private static (Topic, string, int[]) DigitValue(Random random)
@@ -56,7 +58,7 @@ public static class Year5SheetMaker
 
     private static (Topic, string, int[]) RoundNumber(Random random)
     {
-        int[] places = [100, 1_000, 10_000];
+        int[] places = [1_000, 10_000, 100_000];
         var place = places[random.Next(places.Length)];
         int number;
         do
@@ -81,14 +83,14 @@ public static class Year5SheetMaker
 
     private static (Topic, string, int[]) FromParts(Random random)
     {
-        var tenThousands = random.Next(1, 10) * 10_000;
+        var hundredThousands = random.Next(1, 10) * 100_000;
         var thousands = random.Next(1, 10) * 1_000;
         var tens = random.Next(1, 10) * 10;
         var ones = random.Next(1, 10);
         return (
             Topic.PlaceValue,
-            $"{Format(tenThousands)} + {Format(thousands)} + {tens} + {ones} =",
-            [tenThousands + thousands + tens + ones]);
+            $"{Format(hundredThousands)} + {Format(thousands)} + {tens} + {ones} =",
+            [hundredThousands + thousands + tens + ones]);
     }
 
     private static (Topic, string, int[]) Add(Random random, int from, int to)
@@ -121,7 +123,7 @@ public static class Year5SheetMaker
             divisor = random.Next(3, 10);
             number = random.Next(from, to);
         }
-        while (number % divisor == 0);
+        while (number % divisor == 0 || number / divisor >= 10_000); // The answer box has room for four digits.
 
         return (Topic.Division, $"{Format(number)} ÷ {divisor} =", [number / divisor, number % divisor]);
     }

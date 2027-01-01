@@ -83,7 +83,7 @@ public static class SheetLayout
         foreach (var candidate in Enum.GetValues<Corner>())
         {
             var ending = "/" + CornerCode(candidate);
-            if (text.StartsWith("Y5-", StringComparison.Ordinal) && text.EndsWith(ending, StringComparison.Ordinal))
+            if (text.StartsWith("Y6-", StringComparison.Ordinal) && text.EndsWith(ending, StringComparison.Ordinal))
             {
                 sheetId = text[..^ending.Length];
                 corner = candidate;

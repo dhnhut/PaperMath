@@ -13,7 +13,7 @@ internal static class MakeCommand
         }
 
         Directory.CreateDirectory(folder);
-        var sheets = Enumerable.Range(1, count).Select(Year5SheetMaker.Make).ToList();
+        var sheets = Enumerable.Range(1, count).Select(Year6SheetMaker.Make).ToList();
         var worksheets = Path.Combine(folder, "worksheets.pdf");
         var answers = Path.Combine(folder, "answer-keys.pdf");
         SheetPdf.SaveWorksheets(sheets, worksheets);

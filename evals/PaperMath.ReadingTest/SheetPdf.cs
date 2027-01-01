@@ -24,7 +24,7 @@ internal static class SheetPdf
 
     public static void SaveWorksheets(IReadOnlyList<Sheet> sheets, string path)
     {
-        using var document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = "PaperMath Year 5 worksheets" });
+        using var document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = "PaperMath Year 6 worksheets" });
         foreach (var sheet in sheets)
         {
             DrawWorksheet(NewPage(document), sheet);
@@ -37,7 +37,7 @@ internal static class SheetPdf
     public static void SaveAnswerKeys(IReadOnlyList<Sheet> sheets, string path)
     {
         const int sheetsPerPage = 4;
-        using var document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = "PaperMath Year 5 answer keys" });
+        using var document = SKDocument.CreatePdf(path, new SKDocumentPdfMetadata { Title = "PaperMath Year 6 answer keys" });
         foreach (var group in sheets.Chunk(sheetsPerPage))
         {
             var page = NewPage(document);
@@ -70,7 +70,7 @@ internal static class SheetPdf
         }
 
         Text(page, "PaperMath", 17, bold: true, Ink, new Box(30, 9, 150, 8), Align.Centre);
-        Text(page, $"Year 5 number practice  ·  Sheet {sheet.Id}", 10, bold: false, Quiet, new Box(30, 17, 150, 5), Align.Centre);
+        Text(page, $"Year 6 number practice  ·  Sheet {sheet.Id}", 10, bold: false, Quiet, new Box(30, 17, 150, 5), Align.Centre);
         Text(page, "Write each answer inside its box. Use the empty space or the back for working.", 10, bold: false, Quiet, new Box(30, 22, 150, 5), Align.Centre);
 
         foreach (var question in sheet.Questions)
@@ -87,7 +87,7 @@ internal static class SheetPdf
         var cell = SheetLayout.CellBox(question.Number);
         DrawBorder(page, cell, new SKColor(204, 204, 204), 0.2f);
         Text(page, question.Number.ToString(CultureInfo.InvariantCulture), 11, bold: true, Quiet, new Box(cell.X + 2.5, cell.Y + 2, 7, 6), Align.Left);
-        Text(page, question.Text, 13, bold: false, Ink, new Box(cell.X + 9.5, cell.Y + 1.6, cell.Width - 11, 7), Align.Left);
+        Text(page, question.Text, 12.5f, bold: false, Ink, new Box(cell.X + 9.5, cell.Y + 1.6, cell.Width - 11, 7), Align.Left);
 
         var boxes = SheetLayout.AnswerBoxes(question);
         foreach (var box in boxes)

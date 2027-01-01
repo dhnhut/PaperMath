@@ -2,7 +2,7 @@ namespace PaperMath.Core.Tests;
 
 public class SheetReaderTests
 {
-    private static readonly Sheet Sheet = Year5SheetMaker.Make(3);
+    private static readonly Sheet Sheet = Year6SheetMaker.Make(3);
 
     // A photo taken from an angle, and turned on its side.
     private static Point Photograph(Point page)
@@ -28,7 +28,7 @@ public class SheetReaderTests
         Assert.NotNull(page);
         var answers = SheetReader.ReadAnswers(Sheet, page.Value.Map, words);
 
-        Assert.Equal("Y5-03", page.Value.SheetId);
+        Assert.Equal("Y6-03", page.Value.SheetId);
         Assert.Equal(20, answers.Count);
         Assert.All(answers, answer => Assert.Equal($"{answer.CorrectAnswer}", answer.Digits));
     }
@@ -65,8 +65,8 @@ public class SheetReaderTests
     [Fact]
     public void Refuses_a_photo_with_a_missing_corner_or_two_sheets()
     {
-        Assert.Null(SheetReader.FindPage(Codes("Y5-03").Skip(1)));
-        Assert.Null(SheetReader.FindPage(Codes("Y5-03").Concat(Codes("Y5-04"))));
+        Assert.Null(SheetReader.FindPage(Codes("Y6-03").Skip(1)));
+        Assert.Null(SheetReader.FindPage(Codes("Y6-03").Concat(Codes("Y6-04"))));
     }
 
     [Fact]

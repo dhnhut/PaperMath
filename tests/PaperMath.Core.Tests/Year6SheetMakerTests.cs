@@ -3,18 +3,18 @@ using System.Text.RegularExpressions;
 
 namespace PaperMath.Core.Tests;
 
-public partial class Year5SheetMakerTests
+public partial class Year6SheetMakerTests
 {
     private static readonly List<Question> All =
-        [.. Enumerable.Range(1, 99).SelectMany(number => Year5SheetMaker.Make(number).Questions)];
+        [.. Enumerable.Range(1, 99).SelectMany(number => Year6SheetMaker.Make(number).Questions)];
 
     [Fact]
     public void Same_number_gives_the_same_sheet()
     {
-        var first = Year5SheetMaker.Make(7);
-        var second = Year5SheetMaker.Make(7);
+        var first = Year6SheetMaker.Make(7);
+        var second = Year6SheetMaker.Make(7);
 
-        Assert.Equal("Y5-07", first.Id);
+        Assert.Equal("Y6-07", first.Id);
         Assert.Equal(first.Questions.Select(q => q.Text), second.Questions.Select(q => q.Text));
     }
 
@@ -23,8 +23,8 @@ public partial class Year5SheetMakerTests
     {
         foreach (var number in Enumerable.Range(1, 99))
         {
-            var sheet = Year5SheetMaker.Make(number);
-            Assert.Equal(Year5SheetMaker.QuestionsPerSheet, sheet.Questions.Count);
+            var sheet = Year6SheetMaker.Make(number);
+            Assert.Equal(Year6SheetMaker.QuestionsPerSheet, sheet.Questions.Count);
             Assert.All(sheet.Questions.GroupBy(q => q.Topic), topic => Assert.Equal(4, topic.Count()));
         }
     }
@@ -57,10 +57,14 @@ public partial class Year5SheetMakerTests
     }
 
     [Fact]
-    public void Numbers_stay_inside_Year_5_limits()
+    public void Numbers_stay_inside_Year_6_limits()
     {
         Assert.All(All, question => Assert.All(question.Answers, answer => Assert.InRange(answer, 0, 1_000_000)));
-        Assert.All(All.Where(q => q.Topic == Topic.Division), q => Assert.InRange(q.Answers[1], 1, 8));
+        Assert.All(All.Where(q => q.Topic == Topic.Division), q =>
+        {
+            Assert.InRange(q.Answers[0], 1, 9_999);
+            Assert.InRange(q.Answers[1], 1, 8);
+        });
     }
 
     private static int DigitsAfter(int number, int digit)

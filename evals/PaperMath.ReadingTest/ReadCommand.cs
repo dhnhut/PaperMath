@@ -47,7 +47,7 @@ internal static class ReadCommand
                 continue;
             }
 
-            var sheet = Year5SheetMaker.Make(int.Parse(sheetId.AsSpan(3), CultureInfo.InvariantCulture));
+            var sheet = Year6SheetMaker.Make(int.Parse(sheetId.AsSpan(3), CultureInfo.InvariantCulture));
             var answers = SheetReader.ReadAnswers(sheet, map, words);
             foreach (var answer in answers)
             {

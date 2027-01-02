@@ -45,4 +45,5 @@ A hook checks the title, the evidence and the branch, and runs `pnpm check`. Thi
 
 - Give the owner the link. If there are files in `.sdlc/evidence/<KEY>/`, give their paths too, because the owner must add them to the pull request in the browser.
 - Move the Jira issue to In Review.
+- Suggest that the owner types `/steward`, which is built into Claude Code. It watches the pull request and fixes failed checks and review comments. Only the owner can start it. If a fix changes what was tested, update the evidence table.
 - Ask the owner to tell you when it is merged, and then use the `after-merge` skill.

@@ -130,16 +130,17 @@ Evidence uses only made-up data.
 
 Claude Code helps with these rules. This is called harness engineering: rules, tools and checks around an AI assistant, so that its work is reliable. The rules are on this page, and the files in `.claude/` only apply them. Another tool, or a person, follows the same rules by hand.
 
-| Step   | Help                       | What it does                                                                                      |
-| ------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
-| Define | Skill `/ticket-ready`      | Checks that an issue is ready and small, and proposes a split                                     |
-| Define | Skill `/wireframe`         | Draws the screen or the printed page in the Jira issue                                            |
-| Build  | Hook before a code edit    | Stops the edit if the branch has no Jira key or the issue has no readiness check                  |
-| Check  | `pnpm check`               | Runs all checks in one command, for people too                                                    |
-| Check  | Skill `/evidence`          | Finds or writes the proof for each "Done when" item                                               |
-| Check  | Skill `/open-pr`           | Reviews the change, collects the evidence and opens the pull request                              |
-| Check  | Hook before `gh pr create` | Stops the pull request if the title, the branch, the evidence or a check in `pnpm check` is wrong |
-| Merge  | Skill `/after-merge`       | Checks `main`, updates the Jira issue and finds docs that are out of date                         |
+| Step   | Help                       | What it does                                                                                        |
+| ------ | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| Define | Skill `/ticket-ready`      | Checks that an issue is ready and small, and proposes a split                                       |
+| Define | Skill `/wireframe`         | Draws the screen or the printed page in the Jira issue                                              |
+| Build  | Hook before a code edit    | Stops the edit if the branch has no Jira key or the issue has no readiness check                    |
+| Check  | `pnpm check`               | Runs all checks in one command, for people too                                                      |
+| Check  | Skill `/evidence`          | Finds or writes the proof for each "Done when" item                                                 |
+| Check  | Skill `/open-pr`           | Reviews the change, collects the evidence and opens the pull request                                |
+| Check  | Hook before `gh pr create` | Stops the pull request if the title, the branch, the evidence or a check in `pnpm check` is wrong   |
+| Check  | Built-in `/steward`        | Watches the open pull request and fixes failed checks and review comments. Only the owner starts it |
+| Merge  | Skill `/after-merge`       | Checks `main`, updates the Jira issue and finds docs that are out of date                           |
 
 The hooks are a reminder, not a lock: they see only what Claude Code does. CI and the review by the owner are still the real checks.
 

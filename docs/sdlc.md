@@ -1,6 +1,6 @@
 # How we build PaperMath
 
-This page shows how an idea becomes a release. It is made for a very small team: one person, with help from AI coding assistants.
+This page shows how an idea becomes a release. It is made for a very small team: one person, with help from AI coding assistants ([ADR 0002](adr/0002-ai-assisted-development.md)).
 
 ## Where things live
 

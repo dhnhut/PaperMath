@@ -6,24 +6,23 @@ This page shows how an idea becomes a release. It is made for a very small team:
 
 Each fact has one home. Other places link to it and do not copy it.
 
-| Place                                                                            | What it holds                                             | Question it answers     |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------- |
-| [Confluence](https://nedduong.atlassian.net/wiki/spaces/PPM)                     | The plan, product design, research and test results       | What do we build? Why?  |
-| [Jira project `PPM`](https://nedduong.atlassian.net/jira/software/projects/PPM/) | Epics, stories, tasks and bugs, with their status         | What is next?           |
-| This repository                                                                  | Code, tests, ADRs, technical design and this process page | How does it work?       |
-| GitHub                                                                           | Pull requests, checks and releases                        | Is this change correct? |
+| Place                                                                            | What it holds                                                                                | Question it answers                          |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [Jira project `PPM`](https://nedduong.atlassian.net/jira/software/projects/PPM/) | Epics, stories, tasks and bugs, with their status                                            | What is next?                                |
+| This repository                                                                  | Code, tests, the [plan](plan.md), design, research, test results, ADRs and this process page | What do we build, why, and how does it work? |
+| GitHub                                                                           | Pull requests, checks and releases                                                           | Is this change correct?                      |
 
-Confluence and Jira are private, so those links need an invitation. This repository is public. Do not copy private notes into it.
+Jira is private, so its links need an invitation. This repository is public. Do not copy private notes into it, and explain each change in the pull request so that it makes sense without Jira.
 
 ## The steps
 
-1. **Plan.** The [PaperMath plan](https://nedduong.atlassian.net/wiki/spaces/PPM/pages/4390916) has Phase 0 for the setup and six product phases. Each phase is an epic in Jira.
-2. **Define.** Write a story or task under the epic, with a "Done when" list. If the design is not clear, write a Confluence page first and link it.
+1. **Plan.** The [PaperMath plan](plan.md) has Phase 0 for the setup and six product phases. Each phase is an epic in Jira.
+2. **Define.** Write a story or task under the epic, with a "Done when" list. If the design is not clear, write a page in `docs/design/` first and link it.
 3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name.
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.
 5. **Merge.** Squash merge when the checks are green, and move the issue to Done.
 6. **Release.** Deploy to Azure from GitHub Actions, with approval for production. _Planned in [PPM-17](https://nedduong.atlassian.net/browse/PPM-17)._
-7. **Learn.** At the end of a phase, write the result on its Confluence page and update the plan. A problem on the live site becomes a bug in Jira.
+7. **Learn.** At the end of a phase, write the result in `docs/` and update the plan. A problem on the live site becomes a bug in Jira.
 
 Write detailed stories only for the current phase and the next one. Later phases stay as epics.
 
@@ -92,4 +91,4 @@ An issue is **done** when:
 
 ## Privacy
 
-Never put a child's name, a worksheet photo or a secret in Jira, Confluence or GitHub.
+Never put a child's name, a worksheet photo or a secret in Jira or GitHub.

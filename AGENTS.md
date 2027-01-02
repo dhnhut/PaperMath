@@ -6,7 +6,7 @@ A parent prints a worksheet, the child writes on paper, and the parent takes a p
 
 This is also a portfolio project, so it is built like a real product: infrastructure as code, automated tests and AI tests, monitoring, and small releases.
 
-> **Status:** early development (phase 1). The repository has only setup files. Everything below describes the target design, and nothing here is built yet.
+> **Status:** early development (phase 0, setup). The repository has only setup files. Everything below describes the target design, and nothing here is built yet.
 
 ---
 
@@ -181,6 +181,7 @@ dotnet build && dotnet test   # when the C# projects exist
 
 ## Roadmap
 
+- [ ] **0. Set up the process and tools:** connect Jira, Confluence and GitHub, and check every change automatically
 - [ ] **1. Test the risky part:** make one Year 6 worksheet and measure how well Azure reads about 20 finished pages
 - [ ] **2. MVP:** the full loop for four topics (place value, addition and subtraction, multiplication, division with remainders), New Zealand Year 6 first and then Year 7, with a child picker on a private site
 - [ ] **3. Ready to show:** parent login, monitoring, a cost limit and a demo video

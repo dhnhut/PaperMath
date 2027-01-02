@@ -17,7 +17,7 @@ Confluence and Jira are private, so those links need an invitation. This reposit
 
 ## The steps
 
-1. **Plan.** The [PaperMath plan](https://nedduong.atlassian.net/wiki/spaces/PPM/pages/4390916) has six phases. Each phase is an epic in Jira.
+1. **Plan.** The [PaperMath plan](https://nedduong.atlassian.net/wiki/spaces/PPM/pages/4390916) has Phase 0 for the setup and six product phases. Each phase is an epic in Jira.
 2. **Define.** Write a story or task under the epic, with a "Done when" list. If the design is not clear, write a Confluence page first and link it.
 3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name.
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.

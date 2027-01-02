@@ -72,10 +72,12 @@ We do not use the Feature type, because a story does the same job.
 
 | Status      | Meaning                                           |
 | ----------- | ------------------------------------------------- |
-| To Do       | Defined, but not started                          |
+| Draft       | An idea. It has no "Done when" list yet           |
+| To Do       | Defined with a "Done when" list, but not started  |
 | In Progress | Someone is working on it. Keep this to one or two |
 | In Review   | There is an open pull request                     |
 | Done        | Merged, and the "Done when" list is complete      |
+| Closed      | We decided not to do it. A comment says why       |
 
 ## Ready and done
 

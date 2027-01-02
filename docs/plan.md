@@ -34,6 +34,7 @@ More detail:
 
 - [Phase 1: test the handwriting reading](design/reading-test.md)
 - [Login for each phase](design/login.md)
+- [Ideas for later](design/ideas.md)
 - [Logo, colours and font](brand/README.md)
 
 ## Main features

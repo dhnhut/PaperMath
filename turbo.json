@@ -4,7 +4,6 @@
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
     "typecheck": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["^build"] },
-    "synth": { "dependsOn": ["^build"], "outputs": ["cdk.out/**"] },
     "dev": { "cache": false, "persistent": true }
   }
 }

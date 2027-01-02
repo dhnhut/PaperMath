@@ -1,22 +1,23 @@
-# K12 (working title)
+# PaperMath
 
-AI-generated, verified math exercises for K–12 learners.
+Paper math practice for children, marked with the help of AI.
 
-Parents and teachers sign up for free, create child profiles, and generate printable or interactive exercise sets by grade, topic, and curriculum standard. Paid plans raise the monthly quota and unlock advanced features such as adaptive difficulty and step-by-step hints.
+A parent prints a worksheet, the child writes on paper, and the parent takes a photo. The app reads the answers, scores the page and picks the next topic to practise. The child does not need a screen.
 
-This is also a portfolio project, so it is built as a real product: infrastructure as code, CI/CD, automated tests and evals, observability, and iterative delivery in sprints.
+This is also a portfolio project, so it is built like a real product: infrastructure as code, automated tests and AI tests, monitoring, and small releases.
 
-> **Status:** early development (Sprint 0 — walking skeleton). Sections marked _planned_ describe the target design and are not implemented yet.
+> **Status:** early development (phase 1). The repository has only setup files. Everything below describes the target design, and nothing here is built yet.
 
 ---
 
 ## Guiding principles
 
-1. **Never trust the LLM's arithmetic.** Every generated exercise is checked by deterministic code (SymPy) before a user sees it. An exercise that fails verification is regenerated or discarded, never shown.
-2. **Cheapest correct route wins.** Many exercises need no LLM at all. The router picks template-only generation first, then a small model, and only uses a large model when the request needs it.
-3. **Workflows before agents.** The generation pipeline is a deterministic workflow (route → generate → verify → review). Agents are used only where the path is genuinely open-ended.
-4. **Children's privacy by design.** Only adults (parents, teachers) hold accounts. Child profiles contain a display name and grade level, no email, no other PII.
-5. **Ship thin vertical slices.** Every sprint ends with something deployed and demoable.
+1. **Never trust AI with the math.** Normal code makes the numbers, saves the answer key and scores each page. AI only reads handwriting and writes word problems.
+2. **Ask when not sure.** If the app cannot read an answer well, it asks the parent. It never guesses a score.
+3. **Use the cheapest way that works.** Most questions need no AI at all.
+4. **Protect children's privacy.** A child profile has only a nickname, a year level and progress. No child name goes to the AI, and photos are deleted after scoring.
+5. **Paper first.** Worksheets are A4 and work in black and white.
+6. **Release small parts.** Each phase ends with something that works online.
 
 ---
 
@@ -24,83 +25,70 @@ This is also a portfolio project, so it is built as a real product: infrastructu
 
 ```mermaid
 flowchart TD
-    Web[Web app<br/>React SPA on CloudFront] --> API[API layer - TypeScript<br/>API Gateway + Lambda]
-    Cognito[Cognito<br/>parent / teacher auth] --> API
-    Stripe[Stripe<br/>payments + webhooks] --> API
-    API -->|SQS job| Agents
-    subgraph Agents[Agent service - Python on AgentCore]
-        Router --> Generator --> Verifier
-    end
-    Agents --> DDB[(DynamoDB<br/>users, quotas, jobs, exercises)]
-    Agents --> Templates[(Template store<br/>metadata + vectors)]
-    Agents --> Bedrock[Bedrock models<br/>small / large tiers]
-    API --> DDB
+    Web[Web app<br/>React + Vite] --> API[API<br/>ASP.NET Core on Container Apps]
+    API --> Core[Core library in C#<br/>questions, answer keys, scoring, next topic]
+    API --> SQL[(Azure SQL<br/>profiles, worksheets, scores)]
+    API --> Blob[(Blob Storage<br/>photos, deleted after scoring)]
+    API -->|photo| CU[Azure Content Understanding<br/>reads handwriting]
+    API -->|topic and numbers only| GPT[Small GPT model in Microsoft Foundry<br/>writes word problems]
+    API --> Insights[Application Insights<br/>monitoring]
 ```
 
-### Request flow
+### How one worksheet moves through the app
 
-1. The client calls `POST /exercise-sets` with grade, topic, standard code, count, and optional theme.
-2. The API Lambda validates the request against the shared contract, then **atomically decrements quota** with a DynamoDB conditional update. If quota is exhausted it returns `402`.
-3. The API writes a job record (`status: queued`) and enqueues it on SQS. It returns `202` with a `jobId`.
-4. The agent service picks up the job and runs the pipeline:
-   - **Router** — chooses `template`, `small-model`, or `large-model` based on grade, topic complexity, and whether a free-text theme was requested. Checks the pre-generated pool first.
-   - **Generator** — retrieves matching templates (metadata filter first, vector similarity second) and produces exercises that conform to the exercise schema.
-   - **Verifier** — recomputes every answer with SymPy, validates the schema, and runs a reviewer pass for age-appropriateness and wording (plus Bedrock Guardrails). Failures are retried up to N times, then dropped.
-5. Results are written to DynamoDB and the job is marked `completed`. The client polls `GET /jobs/{jobId}` (WebSocket streaming is _planned_).
-
-Failed jobs go to a dead-letter queue and refund quota.
+1. **Choose:** the parent picks a child, a topic, a level and the number of questions.
+2. **Make:** code creates the numbers and the answer key. For word problems, the GPT model writes the story, and code checks that the numbers did not change.
+3. **Print:** the app makes an A4 PDF with answer boxes and a page code, and a separate answer key.
+4. **Scan:** the parent takes a photo. The page code tells the app which worksheet it is. The parent can also type the answers.
+5. **Read:** Content Understanding returns the text it sees, with a confidence score. A low score sends that answer to the parent.
+6. **Score:** code compares each answer with the saved key and deletes the photo.
+7. **Next step:** the app shows the child's weak topics and offers a new worksheet.
 
 ---
 
 ## Tech stack
 
-| Area           | Choice                                                 | Why                                                              |
-| -------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
-| Frontend       | React + Vite, TypeScript, S3 + CloudFront              | App sits behind login, so SSR adds friction without much benefit |
-| API            | TypeScript on AWS Lambda, API Gateway (HTTP API)       | Same language as frontend; shared types                          |
-| AI service     | Python 3.12 on Amazon Bedrock AgentCore                | SymPy for verification; Python-first agent and eval ecosystem    |
-| Orchestration  | Deterministic workflow (LangGraph or Strands)          | Testable, debuggable, cheaper than free-form multi-agent         |
-| Models         | Amazon Bedrock, tiered small / large                   | Cost-aware routing                                               |
-| Data           | DynamoDB (single-table design)                         | Serverless, pay-per-request, conditional writes for quotas       |
-| Retrieval      | Metadata filtering + vectors (Bedrock Knowledge Bases) | Requests are mostly structured (grade, topic, standard)          |
-| Auth           | Amazon Cognito                                         | Adult accounts only; child profiles stored in DynamoDB           |
-| Payments       | Stripe subscriptions + webhook Lambda                  |                                                                  |
-| Infrastructure | AWS CDK (TypeScript)                                   | Infrastructure as code, same language as API                     |
-| CI/CD          | GitHub Actions with OIDC to AWS                        | No long-lived AWS keys                                           |
-| Monorepo       | pnpm workspaces + Turborepo; `uv` for Python           | Python service is a sibling, wired into Turbo via thin scripts   |
+| Area               | Choice                                                    | Why                                                             |
+| ------------------ | --------------------------------------------------------- | --------------------------------------------------------------- |
+| Web app            | React + Vite, TypeScript                                  | Small app that works well on a phone                            |
+| API                | C#, ASP.NET Core on .NET 10                               | Long-term support until November 2028                           |
+| Questions, scoring | Plain C# library with no AI and no Azure code             | Easy to test, and always gives the same answer                  |
+| Handwriting        | Azure Content Understanding, Australia East               | Reads handwriting and has a stable .NET package                 |
+| Word problems      | A small GPT model in Microsoft Foundry                    | Structured output lets code check each result                   |
+| Data               | Azure SQL                                                 | Profiles, worksheets and scores are linked data                 |
+| Photos             | Azure Blob Storage                                        | Short-term storage only                                         |
+| Hosting            | Azure Container Apps                                      | Runs a container without managing servers                       |
+| Monitoring         | Application Insights                                      | Errors, speed and AI cost in one place                          |
+| Login              | None in the MVP, then parent login with Google in phase 3 | The MVP is a private site                                       |
+| Infrastructure     | Bicep                                                     | Azure's own language for infrastructure as code                 |
+| CI/CD              | GitHub Actions with OIDC to Azure                         | No long-lived Azure keys in GitHub                              |
+| Repository         | One repository: pnpm + Turborepo for web, `dotnet` for C# | The two sides stay together, and each one uses its normal tools |
+
+The reasons for .NET on Azure are in [ADR 0001](docs/adr/0001-dotnet-on-azure.md).
 
 ---
 
 ## Repository structure
 
+Only `packages/config` and `docs/adr` exist today. The other folders are added when they are needed.
+
 ```
 .
 ├── apps/
-│   ├── web/                 # React SPA (Vite)
-│   └── api/                 # Lambda handlers (TypeScript)
-├── services/
-│   └── agents/              # Python agent service (uv project)
-│       ├── src/agents/
-│       │   ├── router/
-│       │   ├── generator/
-│       │   ├── verifier/    # SymPy checks + reviewer
-│       │   └── workflow.py  # pipeline definition
-│       ├── evals/           # golden set + eval runners
-│       ├── tests/
-│       ├── pyproject.toml
-│       └── package.json     # thin wrapper so Turbo can run Python tasks
+│   └── web/                      # React app (Vite)
+├── src/
+│   ├── PaperMath.Api/            # ASP.NET Core API
+│   └── PaperMath.Core/           # questions, answer keys, scoring, next topic
+├── tests/
+│   ├── PaperMath.Core.Tests/
+│   └── PaperMath.Api.Tests/
+├── evals/                        # handwriting and word problem tests
 ├── packages/
-│   ├── contracts/           # JSON Schema source of truth → Zod (TS) + Pydantic (Py)
-│   ├── ui/                  # shared React components
-│   └── config/              # shared eslint, tsconfig, prettier
-├── infra/                   # CDK app: stacks per domain, stages per environment
+│   └── config/                   # shared eslint and tsconfig
+├── infra/                        # Bicep files
 ├── docs/
-│   ├── adr/                 # architecture decision records
-│   └── runbooks/
-├── .github/workflows/
-├── turbo.json
-├── pnpm-workspace.yaml
-└── README.md
+│   └── adr/                      # architecture decision records
+└── .github/workflows/
 ```
 
 ---
@@ -109,143 +97,88 @@ Failed jobs go to a dead-letter queue and refund quota.
 
 ### Prerequisites
 
-- Node.js 22 LTS and pnpm 9+
-- Python 3.12 and [uv](https://docs.astral.sh/uv/)
-- AWS CLI v2 with an SSO profile for the **dev** account
-- AWS CDK CLI (`pnpm dlx aws-cdk` works without a global install)
-- Docker (for building the AgentCore container image)
+- The easy way: open the repository in the dev container. It has everything below.
+- Or install Node.js 22, pnpm 12, the .NET 10 SDK, Docker, and the Azure CLI with Bicep.
 
 ### Install
 
 ```bash
-pnpm install                      # JS/TS workspaces
-cd services/agents && uv sync     # Python dependencies
-cd ../..
-pnpm contracts:generate           # generate Zod + Pydantic types from JSON Schema
-```
-
-### Environment
-
-Copy the example files and fill in values. Never commit real secrets; deployed environments read from AWS Secrets Manager / SSM Parameter Store.
-
-```bash
-cp apps/web/.env.example apps/web/.env.local
-cp apps/api/.env.example apps/api/.env.local
-cp services/agents/.env.example services/agents/.env
+pnpm install
 ```
 
 ### Common commands
 
-Run from the repo root unless noted.
+Run these from the repository root.
 
-| Command                               | What it does                                  |
-| ------------------------------------- | --------------------------------------------- |
-| `pnpm dev`                            | Runs the web app and local API                |
-| `pnpm build`                          | Builds all workspaces                         |
-| `pnpm lint`                           | ESLint + Prettier (TS), Ruff (Python)         |
-| `pnpm typecheck`                      | `tsc --noEmit` (TS), mypy (Python)            |
-| `pnpm test`                           | Vitest (TS) and pytest (Python) via Turbo     |
-| `pnpm evals`                          | Runs the AI eval suite against the golden set |
-| `pnpm contracts:generate`             | Regenerates types after changing a schema     |
-| `pnpm cdk diff --context stage=dev`   | Shows infrastructure changes                  |
-| `pnpm cdk deploy --context stage=dev` | Deploys to the dev account                    |
+| Command          | What it does                    |
+| ---------------- | ------------------------------- |
+| `pnpm lint`      | ESLint and Prettier             |
+| `pnpm format`    | Fixes the format of all files   |
+| `pnpm typecheck` | Checks TypeScript types         |
+| `pnpm test`      | Runs the web tests              |
+| `dotnet build`   | Builds the C# code (_planned_)  |
+| `dotnet test`    | Runs the C# tests (_planned_)   |
+| `dotnet format`  | Fixes the C# format (_planned_) |
 
-Python-only, from `services/agents/`:
+### Secrets
 
-```bash
-uv run pytest
-uv run ruff check . && uv run ruff format .
-uv run mypy src
-uv run python -m evals.run --suite golden
-```
+Never commit secrets, `.env` files or worksheet photos. This repository is public. On your computer, use `az login` or `dotnet user-secrets`. In Azure, use a managed identity.
 
 ---
 
-## Data contracts
+## Testing
 
-`packages/contracts` is the single source of truth for anything that crosses the TS/Python boundary (job payloads, the exercise schema, API request/response bodies).
+| Layer          | Tool                                                                                 | Runs in CI               |
+| -------------- | ------------------------------------------------------------------------------------ | ------------------------ |
+| Core and API   | xUnit                                                                                | Every PR                 |
+| Web            | Vitest                                                                               | Every PR                 |
+| Infrastructure | `az bicep build`                                                                     | Every PR                 |
+| AI             | Saved worksheet photos: how often each answer is read correctly, and the cost a page | Every PR that changes AI |
+| End to end     | Playwright                                                                           | On merge to `main`       |
 
-- Edit the JSON Schema, then run `pnpm contracts:generate`.
-- Never hand-edit generated files (`*.generated.ts`, `*_generated.py`).
-- Breaking schema changes need a version bump and an ADR.
-
----
-
-## Testing and evaluation
-
-| Layer          | Tooling                                                                                                         | Runs in CI                          |
-| -------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Unit           | Vitest, pytest                                                                                                  | Every PR                            |
-| Contract       | Schema validation tests on both sides                                                                           | Every PR                            |
-| Infrastructure | CDK assertions + snapshot tests                                                                                 | Every PR                            |
-| AI evals       | Golden set: answer correctness (SymPy), schema validity, grade-level readability, cost and latency per exercise | Every PR touching `services/agents` |
-| End-to-end     | Playwright against the dev stage                                                                                | On merge to `main`                  |
-
-Eval results are reported per route tier so changes to routing can be judged on correctness **and** cost. A PR that lowers eval correctness below the threshold fails CI.
-
----
-
-## Environments and deployment
-
-| Stage  | AWS account | Deploys when                        |
-| ------ | ----------- | ----------------------------------- |
-| `dev`  | dev         | Manually, or on merge to `main`     |
-| `prod` | prod        | Tagged release after dev passes E2E |
-
-GitHub Actions assumes a deploy role in each account through OIDC. There are no AWS access keys in the repository or in GitHub secrets.
+A photo of real handwriting is a child's personal data. Keep the photo set in private storage, never in this repository.
 
 ---
 
 ## Ways of working
 
-- **Sprints:** 2 weeks. Backlog and board live in GitHub Projects.
-- **Branches:** short-lived `feat/…`, `fix/…`, `chore/…` branches off `main`. Squash merge.
-- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat(api): add quota check`).
-- **PRs:** small, linked to an issue, green CI required. Update docs and ADRs in the same PR.
-- **Definition of done:** tests written, evals pass (if AI code changed), deployed to dev, docs updated.
-- **Decisions:** significant architectural choices get an ADR in `docs/adr/` (template: `docs/adr/0000-template.md`).
+- **Branches:** short-lived `feat/…`, `fix/…` and `chore/…` branches from `main`. Squash merge.
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(api): add worksheet endpoint`.
+- **Pull requests:** small, with green checks. Update the docs in the same pull request.
+- **Decisions:** a big technical choice gets a short record in `docs/adr/`.
 
 ---
 
-## Working on this repo with Claude Code
+## Rules for AI coding assistants
 
-This section is written for AI coding assistants as well as humans.
+These rules are for people too.
 
-**Before making changes**
+- Use `pnpm` for TypeScript and `dotnet` for C#. Do not use `npm` or `yarn`.
+- TypeScript is strict. Do not use `any`. Check all input from outside.
+- C# uses nullable reference types, and warnings are errors.
+- Every answer key and every score comes from `PaperMath.Core`. Never take a correct answer from an AI model.
+- `PaperMath.Core` must not call Azure, the network or a clock directly.
+- Never store or log a child's real name, school, birthday or photo. Never send a child's nickname to an AI model.
+- Change Azure resources with Bicep in `infra/`, not by hand in the portal. Resources for the phase 1 test are the exception.
+- Do not commit secrets. Do not deploy to production without approval.
+- Keep changes small. If you add a dependency, say why in the pull request.
 
-- Read the relevant workspace's code and any ADRs in `docs/adr/` that touch the area.
-- For cross-boundary changes, start in `packages/contracts`, regenerate types, then update both sides.
-
-**Rules**
-
-- Use `pnpm` for JS/TS and `uv` for Python. Do not use `npm`, `yarn`, `pip`, or `poetry`.
-- TypeScript is strict. Do not use `any`; validate external input with the generated Zod schemas.
-- Python code is fully type-hinted and passes `mypy` and `ruff`.
-- Any code path that produces an exercise answer must go through the verifier. Do not add shortcuts that skip verification, including in tests of the happy path.
-- Do not store child PII. Child profiles hold only an ID, display name, grade, and settings.
-- Infrastructure changes go in `infra/` via CDK. Do not create or modify AWS resources by hand or through the console.
-- Do not commit secrets or `.env` files. Do not run `cdk deploy` against `prod`.
-- Prefer small, focused changes. If a task needs a new dependency, explain why in the PR description.
-
-**Before finishing a task, run**
+Before you finish a task, run:
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test
-pnpm evals        # only if services/agents changed
+dotnet build && dotnet test   # when the C# projects exist
 ```
 
 ---
 
 ## Roadmap
 
-- [ ] **Sprint 0–1 — Walking skeleton:** monorepo, CDK, CI/CD with OIDC, Cognito sign-in, one endpoint returning a hardcoded exercise, deployed to dev
-- [ ] **MVP:** grades 1–3 arithmetic, template generator + one LLM path, SymPy verifier, eval harness, printable worksheet, free-tier quota
-- [ ] **Monetization:** Stripe subscriptions, paid tier, usage dashboard
-- [ ] **AI depth:** tiered model router, template retrieval, reviewer agent, cost-per-exercise metrics
-- [ ] **Advanced:** adaptive difficulty, step-by-step hints, WebSocket progress, more grades and curricula (Common Core, NZ Curriculum)
+- [ ] **1. Test the risky part:** make one Year 6 worksheet and measure how well Azure reads about 20 finished pages
+- [ ] **2. MVP:** the full loop for four topics (place value, addition and subtraction, multiplication, division with remainders), New Zealand Year 6 first and then Year 7, with a child picker on a private site
+- [ ] **3. Ready to show:** parent login, monitoring, a cost limit and a demo video
+- [ ] **4. Improve:** more topics, and hints that never give the final answer
+- [ ] **5. Student accounts:** students see the whole curriculum and their progress
+- [ ] **6. Open to more people:** US K12 content and a small admin panel
 
----
-
-## License
-
-TBD.
+Not planned now: payments, school accounts, other subjects, a phone app, and marking of long written working.

@@ -13,8 +13,6 @@
     "lint": "eslint . && prettier --check .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "contracts:generate": "pnpm --filter @k12/contracts run generate",
-    "cdk": "pnpm --filter @k12/infra exec cdk",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

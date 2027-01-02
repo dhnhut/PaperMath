@@ -45,3 +45,4 @@ A hook checks the title, the evidence and the branch, and runs `pnpm check`. Thi
 
 - Give the owner the link. If there are files in `.sdlc/evidence/<KEY>/`, give their paths too, because the owner must add them to the pull request in the browser.
 - Move the Jira issue to In Review.
+- Ask the owner to tell you when it is merged, and then use the `after-merge` skill.

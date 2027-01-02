@@ -20,7 +20,7 @@ Jira is private, so its links need an invitation. This repository is public. Do 
 2. **Define.** Write a story or task under the epic, with a "Done when" list. If it changes a screen or a printed page, add a wireframe to the issue and discuss it there. If a bigger design is not clear, such as login, write a page in `docs/design/` first and link it.
 3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name.
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.
-5. **Merge.** Squash merge when the checks are green, and move the issue to Done.
+5. **Merge.** The owner squash merges when the checks are green. Then move the issue to Done, and check that the docs and the other issues are still correct. A docs fix after the merge is a small pull request with the same Jira key.
 6. **Release.** Deploy to Azure from GitHub Actions, with approval for production. _Planned in [PPM-17](https://nedduong.atlassian.net/browse/PPM-17)._
 7. **Learn.** At the end of a phase, write the result in `docs/` and update the plan. A problem on the live site becomes a bug in Jira.
 
@@ -123,6 +123,7 @@ Claude Code helps with these rules. This is called harness engineering: rules, t
 | Check  | Skill `/evidence`          | Finds or writes the proof for each "Done when" item                                               |
 | Check  | Skill `/open-pr`           | Reviews the change, collects the evidence and opens the pull request                              |
 | Check  | Hook before `gh pr create` | Stops the pull request if the title, the branch, the evidence or a check in `pnpm check` is wrong |
+| Merge  | Skill `/after-merge`       | Checks `main`, updates the Jira issue and finds docs that are out of date                         |
 
 The hooks are a reminder, not a lock: they see only what Claude Code does. CI and the review by the owner are still the real checks.
 

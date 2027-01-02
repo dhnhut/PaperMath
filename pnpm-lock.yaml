@@ -166,7 +166,7 @@ importers:
 
   .:
     devDependencies:
-      '@k12/config':
+      '@paper-math/config':
         specifier: workspace:*
         version: link:packages/config
       eslint:

@@ -1,7 +1,7 @@
 {
-  "name": "k12",
+  "name": "paper-math",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "runArgs": ["--name", "k12"],
+  "runArgs": ["--name", "paper-math"],
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
       "version": "22"
@@ -12,13 +12,24 @@
     "ghcr.io/devcontainers/features/azure-cli:1": {
       "installBicep": true
     },
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "mounts": [
+    "source=paper-math-claude,target=/home/vscode/.claude,type=volume",
+    "source=paper-math-gh,target=/home/vscode/.gh-config,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "GH_CONFIG_DIR": "/home/vscode/.gh-config"
   },
   "remoteUser": "vscode",
+  "onCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.gh-config",
   "postCreateCommand": "bash .devcontainer/postCreate.sh",
   "customizations": {
     "vscode": {
       "extensions": [
+        "anthropic.claude-code",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
         "ms-dotnettools.csharp",

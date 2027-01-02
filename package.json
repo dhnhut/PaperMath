@@ -1,7 +1,7 @@
 {
-  "name": "k12",
+  "name": "paper-math",
   "private": true,
-  "description": "A K12 for Mathematics education platform",
+  "description": "Paper math practice for children, marked with the help of AI, based on the New Zealand curriculum and K-12 programs",
   "packageManager": "pnpm@12.5.1",
   "engines": {
     "node": ">=22.22.2",
@@ -17,7 +17,7 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "@k12/config": "workspace:*",
+    "@paper-math/config": "workspace:*",
     "eslint": "10.11.0",
     "prettier": "^3.9.8",
     "turbo": "2.11.2",
@@ -25,5 +25,5 @@
   },
   "keywords": [],
   "author": "Ned Duong",
-  "license": "ISC"
+  "license": "Apache-2.0"
 }

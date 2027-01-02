@@ -8,7 +8,7 @@ Each fact has one home. Other places link to it and do not copy it.
 
 | Place                                                                            | What it holds                                                                                | Question it answers                          |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| [Jira project `PPM`](https://nedduong.atlassian.net/jira/software/projects/PPM/) | Epics, stories, tasks and bugs, with their status                                            | What is next?                                |
+| [Jira project `PPM`](https://nedduong.atlassian.net/jira/software/projects/PPM/) | Epics, stories, tasks and bugs, with their wireframes and status                             | What is next?                                |
 | This repository                                                                  | Code, tests, the [plan](plan.md), design, research, test results, ADRs and this process page | What do we build, why, and how does it work? |
 | GitHub                                                                           | Pull requests, checks and releases                                                           | Is this change correct?                      |
 
@@ -17,7 +17,7 @@ Jira is private, so its links need an invitation. This repository is public. Do 
 ## The steps
 
 1. **Plan.** The [PaperMath plan](plan.md) has Phase 0 for the setup and six product phases. Each phase is an epic in Jira.
-2. **Define.** Write a story or task under the epic, with a "Done when" list. If the design is not clear, write a page in `docs/design/` first and link it.
+2. **Define.** Write a story or task under the epic, with a "Done when" list. If it changes a screen or a printed page, add a wireframe to the issue and discuss it there. If a bigger design is not clear, such as login, write a page in `docs/design/` first and link it.
 3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name.
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.
 5. **Merge.** Squash merge when the checks are green, and move the issue to Done.
@@ -86,7 +86,7 @@ An issue is **ready to start** when:
 - it has a "Done when" list, and a person can check each item
 - nothing blocks it
 - it is small
-- it links to a wireframe in `docs/design/`, if it changes a screen or a printed page
+- it has a wireframe that the owner agreed to, if it changes a screen or a printed page
 - it says which AI test must pass, if it changes how AI reads or writes
 
 **Small** means one pull request with one result that can be merged alone. Most changes are about 100 lines of code, and about 300 is the most. Tests, docs and generated files do not count. As a guide, it also has at most five "Done when" items and one day of work. If it is bigger, split it. The owner can accept a bigger issue, with a reason.
@@ -117,7 +117,7 @@ Claude Code helps with these rules. This is called harness engineering: rules, t
 | Step   | Help                       | What it does                                                                                      |
 | ------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
 | Define | Skill `/ticket-ready`      | Checks that an issue is ready and small, and proposes a split                                     |
-| Define | Skill `/wireframe`         | Draws the screen or the printed page in `docs/design/`                                            |
+| Define | Skill `/wireframe`         | Draws the screen or the printed page in the Jira issue                                            |
 | Build  | Hook before a code edit    | Stops the edit if the branch has no Jira key or the issue has no readiness check                  |
 | Check  | `pnpm check`               | Runs all checks in one command, for people too                                                    |
 | Check  | Skill `/evidence`          | Finds or writes the proof for each "Done when" item                                               |

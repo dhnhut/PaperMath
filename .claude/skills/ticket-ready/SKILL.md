@@ -23,7 +23,7 @@ Go through each rule in "Ready and done". For each one, write **yes**, **no** or
 
 - **Can each "Done when" item be checked?** "Works well" cannot. "An answer with low confidence goes to the parent" can.
 - **Is it small?** List the files and parts you expect to change, with a rough number of lines of code for each. Compare the total with the limit. Count the results that could be merged alone. Two or more means that it can be split.
-- **Does it change a screen or a printed page?** Then it needs a wireframe. Decide from what the parent or child will see, not from the issue type.
+- **Does it change a screen or a printed page?** Then the issue needs a section **Wireframe (agreed)**. A proposed wireframe is not ready. Decide from what the parent or child will see, not from the issue type.
 - **Is something missing that would change the work?** Examples are an error case, an empty state, or what happens with a low confidence score.
 
 Do not make a small issue bigger. A one-line task with one clear "Done when" item is ready.
@@ -33,7 +33,7 @@ Do not make a small issue bigger. A one-line task with one clear "Done when" ite
 Start with **Ready** or **Not ready**. Then give the table of rules, and only the fixes that are needed:
 
 - **Too big:** give two or three ways to split it, with the good and bad side of each, and say which one you recommend. Let the owner choose. Then write the smaller issues. Each one has a title, a type, a "Done when" list and its order. Split by something a person can use or check, not by layer such as "API" and "web".
-- **No wireframe:** offer to use the `wireframe` skill.
+- **No agreed wireframe:** offer to use the `wireframe` skill, or ask the owner to decide about the proposed one.
 - **Unclear "Done when":** write the better text.
 
 Ask before you create or change anything in Jira.

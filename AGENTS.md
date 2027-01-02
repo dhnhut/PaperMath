@@ -4,7 +4,7 @@ Paper math practice for children, marked with the help of AI.
 
 A parent prints a worksheet, the child writes on paper, and the parent takes a photo. The app reads the answers, scores the page and picks the next topic to practise. The child does not need a screen.
 
-This is also a portfolio project, so it is built like a real product: infrastructure as code, automated tests and AI tests, monitoring, and small releases.
+It is built with infrastructure as code, automated tests and AI tests, monitoring, and small releases.
 
 > **Status:** early development (phase 0, setup). The repository has only setup files. Everything below describes the target design, and nothing here is built yet.
 

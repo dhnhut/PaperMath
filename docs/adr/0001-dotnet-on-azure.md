@@ -19,7 +19,6 @@ The product also changed. The hardest part is now reading a child's handwriting 
 
 ## Why
 
-- This is a portfolio project, and it should show .NET and Azure skills.
 - One backend language is simpler than two. There is no Python service to deploy and keep in sync.
 - Content Understanding has a stable .NET package, can return a confidence score, and runs in Australia East, which is close to New Zealand.
 

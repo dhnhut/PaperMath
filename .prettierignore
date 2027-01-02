@@ -5,3 +5,5 @@ coverage
 .vitest
 apps/web/public/mockServiceWorker.js
 apps/web/src/components/ui
+bin
+obj

@@ -51,7 +51,7 @@ The number sizes follow the Ministry's [Year 6 guide for parents](https://www.ed
 5. A person compares the file with the paper and corrects only the wrong readings.
 6. The program counts how many answers were read correctly, in total and for each topic.
 
-The commands are in the guide of the test program, `evals/PaperMath.ReadingTest/README.md`. It is on the `feat/reading-test` branch until that branch is merged. Azure charges for each page, so check the [price page](https://azure.microsoft.com/pricing/details/content-understanding/) first.
+The commands are in the [guide of the test program](../../evals/PaperMath.ReadingTest/README.md). Azure charges for each page, so check the [price page](https://azure.microsoft.com/pricing/details/content-understanding/) first.
 
 ## How we decide
 

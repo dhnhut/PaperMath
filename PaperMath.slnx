@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/evals/">
+    <Project Path="evals/PaperMath.ReadingTest/PaperMath.ReadingTest.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/PaperMath.Core/PaperMath.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PaperMath.Core.Tests/PaperMath.Core.Tests.csproj" />
+  </Folder>
+</Solution>

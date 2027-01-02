@@ -1,3 +1,3 @@
-import config from '@k12/config/eslint';
+import config from '@paper-math/config/eslint';
 
 export default config;

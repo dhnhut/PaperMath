@@ -27,6 +27,25 @@ Confluence and Jira are private, so those links need an invitation. This reposit
 
 Write detailed stories only for the current phase and the next one. Later phases stay as epics.
 
+## Branches and environments
+
+`main` is the only long-lived branch. There are no `develop`, `staging` or `production` branches. An environment is a place we deploy to, not a branch.
+
+_This is the plan for [PPM-17](https://nedduong.atlassian.net/browse/PPM-17). Nothing is deployed yet._
+
+| Environment | What runs there                           | When it changes          |
+| ----------- | ----------------------------------------- | ------------------------ |
+| Development | Your branch, in the dev container         | While you work           |
+| Staging     | The image built from `main`               | After each merge         |
+| Production  | The same image that was tested in staging | After approval in GitHub |
+
+- **One image:** build it once from `main` and move the same image to the next environment. Do not build it again for production.
+- **Production first:** the first deployment has only production, and the approval is there from the first day. Add staging before the app stores the progress of real children.
+- **Test data:** staging has only made-up data. Never copy production data to it.
+- **Infrastructure:** the same Bicep files create each environment, with different settings.
+- **Rollback:** deploy the previous image again. A database change must also work with the previous image.
+- **Urgent fix:** use a `fix/…` branch and a pull request, as for any other change.
+
 ## The Jira key connects everything
 
 Use the key of the issue in these places:

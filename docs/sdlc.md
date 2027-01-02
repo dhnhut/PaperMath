@@ -81,15 +81,52 @@ We do not use the Feature type, because a story does the same job.
 
 ## Ready and done
 
-An issue is **ready to start** when it has a "Done when" list and nothing blocks it.
+An issue is **ready to start** when:
+
+- it has a "Done when" list, and a person can check each item
+- nothing blocks it
+- it is small
+- it links to a wireframe in `docs/design/`, if it changes a screen or a printed page
+- it says which AI test must pass, if it changes how AI reads or writes
+
+**Small** means one pull request with one result that can be merged alone. Most changes are about 100 lines of code, and about 300 is the most. Tests, docs and generated files do not count. As a guide, it also has at most five "Done when" items and one day of work. If it is bigger, split it. The owner can accept a bigger issue, with a reason.
 
 An issue is **done** when:
 
 - the "Done when" list is complete
 - the checks are green and the change is on `main`
 - new logic has tests
+- the pull request has evidence for each item in the list
 - the docs are up to date in the same pull request
 - after the site is live: the change works there
+
+## Evidence
+
+Under "How it was tested", the pull request has one row for each "Done when" item: what proves it, and the result. A test, a screenshot and real output are evidence. "It should work" is not.
+
+- **Unit tests** run before every pull request.
+- **End to end tests** run before a pull request that changes the app, and again after the merge. They cover the full loop, so a new feature cannot break an old one without notice. _They start with the first screen._
+- **An item that is not finished** stays in the table, marked as not done.
+
+Evidence uses only made-up data.
+
+## Automatic help
+
+Claude Code helps with these rules. This is called harness engineering: rules, tools and checks around an AI assistant, so that its work is reliable. The rules are on this page, and the files in `.claude/` only apply them. Another tool, or a person, follows the same rules by hand.
+
+| Step   | Help                       | What it does                                                                                      |
+| ------ | -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Define | Skill `/ticket-ready`      | Checks that an issue is ready and small, and proposes a split                                     |
+| Define | Skill `/wireframe`         | Draws the screen or the printed page in `docs/design/`                                            |
+| Build  | Hook before a code edit    | Stops the edit if the branch has no Jira key or the issue has no readiness check                  |
+| Check  | `pnpm check`               | Runs all checks in one command, for people too                                                    |
+| Check  | Skill `/evidence`          | Finds or writes the proof for each "Done when" item                                               |
+| Check  | Skill `/open-pr`           | Reviews the change, collects the evidence and opens the pull request                              |
+| Check  | Hook before `gh pr create` | Stops the pull request if the title, the branch, the evidence or a check in `pnpm check` is wrong |
+
+The hooks are a reminder, not a lock: they see only what Claude Code does. CI and the review by the owner are still the real checks.
+
+Notes about an issue that is in progress are in `.sdlc/`, which Git ignores.
 
 ## Privacy
 

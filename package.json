@@ -12,7 +12,8 @@
     "dev": "turbo run dev",
     "lint": "eslint . && prettier --check .",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test",
+    "test": "turbo run test && node --test \".claude/hooks/*.test.mjs\"",
+    "check": "bash scripts/check.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

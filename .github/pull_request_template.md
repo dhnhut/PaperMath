@@ -8,6 +8,12 @@ Jira: https://nedduong.atlassian.net/browse/PPM-
 
 ## How it was tested
 
+<!-- One row for each "Done when" item. Write "Not done" if it is not finished. -->
+
+| Done when | Evidence |
+| --------- | -------- |
+|           |          |
+
 ## Checklist
 
 - [ ] The "Done when" list in Jira is complete.

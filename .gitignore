@@ -1,6 +1,11 @@
 # Agents
 CLAUDE.md
 
+.claude/settings.local.json
+
+# Notes and evidence for the issue in progress
+.sdlc/
+
 # Project files
 .turbo/
 .vitest/

@@ -21,7 +21,7 @@ Jira is private, so its links need an invitation. This repository is public. Do 
 3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name, in its own [worktree](#one-worktree-for-each-issue).
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.
 5. **Merge.** The owner squash merges when the checks are green. Then move the issue to Done, and check that the docs and the other issues are still correct. A docs fix after the merge is a small pull request with the same Jira key.
-6. **Release.** Deploy to Azure from GitHub Actions, with approval for production. _Planned in [PPM-17](https://nedduong.atlassian.net/browse/PPM-17)._
+6. **Release.** Deploy to Azure from GitHub Actions, with approval for production. _Planned in [PPM-32](https://nedduong.atlassian.net/browse/PPM-32) and [PPM-17](https://nedduong.atlassian.net/browse/PPM-17)._
 7. **Learn.** At the end of a phase, write the result in `docs/` and update the plan. A problem on the live site becomes a bug in Jira.
 
 Write detailed stories only for the current phase and the next one. Later phases stay as epics.
@@ -30,7 +30,7 @@ Write detailed stories only for the current phase and the next one. Later phases
 
 `main` is the only long-lived branch. There are no `develop`, `staging` or `production` branches. An environment is a place we deploy to, not a branch.
 
-_This is the plan for [PPM-17](https://nedduong.atlassian.net/browse/PPM-17). Nothing is deployed yet._
+_This is the plan for [PPM-32](https://nedduong.atlassian.net/browse/PPM-32) and [PPM-17](https://nedduong.atlassian.net/browse/PPM-17). Nothing is deployed yet._
 
 | Environment | What runs there                           | When it changes          |
 | ----------- | ----------------------------------------- | ------------------------ |

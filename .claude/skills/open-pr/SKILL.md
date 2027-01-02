@@ -33,7 +33,7 @@ Commit everything first. Then fill in `.github/pull_request_template.md` and sav
 
 ## 4. Open
 
-Push the branch. Then run this in its own command:
+Push the branch. Then run this alone, in this form. The hook stops other forms, because it cannot check them:
 
 ```bash
 gh pr create --title "feat(api): add worksheet endpoint (PPM-12)" --body-file .sdlc/pr/PPM-12.md

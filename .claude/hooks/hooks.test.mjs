@@ -4,10 +4,15 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
+import { runScript } from './lib.mjs';
 
 const hooks = import.meta.dirname;
 const TITLE = 'feat(api): add worksheet endpoint (PPM-12)';
 const BODY = '## How it was tested\n\nThe unit tests pass.\n';
+
+// The Git settings of this computer, such as signing, must not change a test.
+process.env.GIT_CONFIG_GLOBAL = '/dev/null';
+process.env.GIT_CONFIG_NOSYSTEM = '1';
 
 let repo;
 
@@ -30,6 +35,7 @@ function run(hook, tool_input) {
   const result = spawnSync('node', [join(hooks, hook)], {
     input: JSON.stringify({ cwd: repo, tool_input }),
     encoding: 'utf8',
+    env: { ...process.env, CLAUDE_PROJECT_DIR: repo },
   });
   assert.equal(result.status, 0, result.stderr);
   if (!result.stdout) return undefined;
@@ -79,11 +85,20 @@ test('code needs a branch with a Jira key', () => {
   assert.match(edit('src/File.cs'), /no Jira key/);
 });
 
-test('files outside a repository are not checked', () => {
-  assert.equal(
-    run('ready-gate.mjs', { file_path: join(tmpdir(), 'src/File.cs') }),
-    undefined,
-  );
+test('the branch is known in the middle of a rebase', () => {
+  git('switch', '--detach');
+  write('.git/rebase-merge/head-name', 'refs/heads/feat/PPM-12-endpoint\n');
+  assert.match(edit('src/File.cs'), /ticket-ready skill for PPM-12/);
+});
+
+test('files outside this project are not checked', () => {
+  const other = mkdtempSync(join(tmpdir(), 'other-'));
+  const editOther = () =>
+    run('ready-gate.mjs', { file_path: join(other, 'src/File.cs') });
+  assert.equal(editOther(), undefined);
+  execFileSync('git', ['init', other], { stdio: 'ignore' });
+  assert.equal(editOther(), undefined);
+  rmSync(other, { recursive: true });
 });
 
 test('a correct pull request is allowed', () => {
@@ -93,7 +108,7 @@ test('a correct pull request is allowed', () => {
 test('the title and the branch need the same Jira key', () => {
   assert.match(create('Add endpoint'), /title "Add endpoint" is not correct/);
   assert.match(create(TITLE.replace('12', '1')), /same Jira key/);
-  assert.match(bash('gh pr create --fill'), /title "" is not correct/);
+  assert.match(bash('gh pr create'), /title "" is not correct/);
 });
 
 test('the evidence must be more than the template', () => {
@@ -102,17 +117,36 @@ test('the evidence must be more than the template', () => {
     join(repo, '.sdlc/pr.md'),
   );
   assert.match(create(), /How it was tested/);
+  write('.sdlc/pr.md', `${BODY}\n| Done when | Evidence |\n| It works | |\n`);
+  assert.match(create(), /How it was tested/);
+  write(
+    '.sdlc/pr.md',
+    `${BODY}\n| Done when | Evidence |\n| It works | Yes |\n`,
+  );
+  assert.equal(create(), undefined);
   write('.sdlc/pr.md', '## Why\n\nIt is useful.\n');
   assert.match(create(), /How it was tested/);
   rmSync(join(repo, '.sdlc/pr.md'));
   assert.match(create(), /Cannot read/);
 });
 
-test('the body can be in the command', () => {
-  const command = (body) =>
-    `git push && gh pr create --title '${TITLE}' --body "$(cat <<'EOT'\n${body}EOT\n)"`;
-  assert.equal(bash(command(BODY)), undefined);
-  assert.match(bash(command('## Why\n\nUseful.\n')), /How it was tested/);
+test('the command must be alone and in the simple form', () => {
+  const args = `--title '${TITLE}' --body-file .sdlc/pr.md`;
+  assert.equal(bash(`gh pr create \\\n  ${args} --draft`), undefined);
+  for (const command of [
+    `cd .. && gh pr create ${args}`,
+    `gh pr create ${args} && ls`,
+    `gh pr create ${args} --head other`,
+    `gh pr create --title '${TITLE}' --body 'It works'`,
+    `gh pr new ${args}`,
+    `gh -R a/b pr create ${args}`,
+    `if true; then gh pr create ${args}; fi`,
+    `url="$(gh pr create ${args})"`,
+    `# don't forget\ngh pr create ${args}`,
+    `echo it\\'s ready; gh pr create ${args}`,
+  ]) {
+    assert.match(bash(command) ?? 'allowed', /Run the command alone/, command);
+  }
 });
 
 test('all changes must be committed', () => {
@@ -124,6 +158,16 @@ test('failed checks stop the pull request and show the output', () => {
   write('scripts/check.sh', 'echo "1 test failed"\nexit 1\n');
   commit();
   assert.match(create(), /pnpm check did not pass[\s\S]*1 test failed/);
+});
+
+test('a script that takes too long is stopped with its children', async () => {
+  write('slow.sh', 'sleep 30 &\necho "child $!"\nwait\n');
+  const result = await runScript('slow.sh', repo, 500);
+  assert.equal(result.timedOut, true);
+  const child = Number(/child (\d+)/.exec(result.output)[1]);
+  // A stopped process can stay for a moment as a zombie, in state Z.
+  const state = spawnSync('ps', ['-o', 'stat=', '-p', child]).stdout;
+  assert.match(String(state), /^(Z.*)?\s*$/);
 });
 
 test('a broken setup stops the pull request', () => {
@@ -139,6 +183,8 @@ test('other commands are not checked', () => {
     'git commit -m "docs: explain\ngh pr create"',
     "cat > a.md <<'EOT'\ngh pr create --title x\nEOT\nls",
     'echo "use gh pr create"',
+    '# gh pr create comes later\nls',
+    'gh pr list && git switch -c new',
   ]) {
     assert.equal(bash(command), undefined, command);
   }

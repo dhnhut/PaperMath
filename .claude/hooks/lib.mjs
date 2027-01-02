@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 
@@ -25,6 +25,61 @@ export function git(cwd, ...args) {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim();
+}
+
+function gitPath(folder, ...args) {
+  return git(folder, 'rev-parse', '--path-format=absolute', ...args);
+}
+
+/** True for this project and its worktrees, and false for other repositories. */
+export function isThisProject(folder, input) {
+  const project = process.env.CLAUDE_PROJECT_DIR ?? input.cwd;
+  try {
+    return (
+      gitPath(folder, '--git-common-dir') ===
+      gitPath(project, '--git-common-dir')
+    );
+  } catch {
+    return false; // Not in a git repository.
+  }
+}
+
+/** The current branch, also in the middle of a rebase. */
+export function currentBranch(folder) {
+  const branch = git(folder, 'branch', '--show-current');
+  if (branch) return branch;
+  for (const name of ['rebase-merge/head-name', 'rebase-apply/head-name']) {
+    const file = gitPath(folder, '--git-path', name);
+    if (existsSync(file)) {
+      return readFileSync(file, 'utf8').trim().replace('refs/heads/', '');
+    }
+  }
+  return '';
+}
+
+/** Runs a script. At the time limit, it also stops what the script started. */
+export function runScript(script, cwd, limit) {
+  return new Promise((done, fail) => {
+    // "detached" gives the script its own process group.
+    const child = spawn('bash', [script], {
+      cwd,
+      detached: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let output = '';
+    let timedOut = false;
+    child.stdout.on('data', (data) => (output += data));
+    child.stderr.on('data', (data) => (output += data));
+    const timer = setTimeout(() => {
+      timedOut = true;
+      process.kill(-child.pid, 'SIGKILL');
+    }, limit);
+    child.on('error', fail);
+    child.on('close', (status) => {
+      clearTimeout(timer);
+      done({ passed: status === 0, timedOut, output: output.trim() });
+    });
+  });
 }
 
 /** A new file can be in a folder that does not exist yet. */

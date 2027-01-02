@@ -43,7 +43,7 @@ If nothing is out of date, say so and do not change a file. If something is, mak
 
 ## 4. Clean up
 
-Ask the owner before you delete the local branch. A squash merge makes new commits, so `git branch -d` can say that the branch is not merged. Before you use `-D`, check that the branch has no commit that was made after the merge.
+Ask the owner before you remove the worktree and the local branch. Leave the worktree first, and remove it without `--force`. If Git stops, show the owner what is not committed. Look in its `.sdlc/evidence/` too, because Git does not warn about ignored files. A squash merge makes new commits, so `git branch -d` can say that the branch is not merged. Before you use `-D`, check that the branch has no commit that was made after the merge.
 
 ## 5. Report
 

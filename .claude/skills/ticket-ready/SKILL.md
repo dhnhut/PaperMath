@@ -40,7 +40,10 @@ Ask before you create or change anything in Jira.
 
 ## 4. Record
 
-When the issue is ready, or the owner says to go on without a fix, write `.sdlc/ready/<KEY>.md`. Git ignores this folder. The first line must be `Ready: yes`, because a hook reads it:
+When the issue is ready, or the owner says to go on without a fix, and the owner wants to start:
+
+1. Make the worktree for the issue, as `docs/sdlc.md` says under "One worktree for each issue". If it exists, use it. Then switch the session to it with the EnterWorktree tool and its `path`.
+2. In the worktree, write `.sdlc/ready/<KEY>.md`. Git ignores this folder. The first line must be `Ready: yes`, because a hook reads it:
 
 ```markdown
 Ready: yes

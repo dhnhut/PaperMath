@@ -18,7 +18,7 @@ Jira is private, so its links need an invitation. This repository is public. Do 
 
 1. **Plan.** The [PaperMath plan](plan.md) has Phase 0 for the setup and six product phases. Each phase is an epic in Jira.
 2. **Define.** Write a story or task under the epic, with a "Done when" list. If it changes a screen or a printed page, add a wireframe to the issue and discuss it there. If a bigger design is not clear, such as login, write a page in `docs/design/` first and link it.
-3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name.
+3. **Build.** Move the issue to In Progress. Make a branch from `main` with the Jira key in its name, in its own [worktree](#one-worktree-for-each-issue).
 4. **Check.** Open a pull request and move the issue to In Review. CI runs, and the owner reviews the change, also when an AI assistant wrote it.
 5. **Merge.** The owner squash merges when the checks are green. Then move the issue to Done, and check that the docs and the other issues are still correct. A docs fix after the merge is a small pull request with the same Jira key.
 6. **Release.** Deploy to Azure from GitHub Actions, with approval for production. _Planned in [PPM-17](https://nedduong.atlassian.net/browse/PPM-17)._
@@ -44,6 +44,22 @@ _This is the plan for [PPM-17](https://nedduong.atlassian.net/browse/PPM-17). No
 - **Infrastructure:** the same Bicep files create each environment, with different settings.
 - **Rollback:** deploy the previous image again. A database change must also work with the previous image.
 - **Urgent fix:** use a `fix/…` branch and a pull request, as for any other change.
+
+## One worktree for each issue
+
+A Git worktree is a second folder of the same repository, with its own branch. Code for an issue is written in its own worktree by default, so two issues cannot change the same files at the same time. A small change to the docs can stay in the main folder.
+
+```bash
+git fetch
+git worktree add -b feat/PPM-12-worksheet-endpoint .claude/worktrees/PPM-12 origin/main
+cd .claude/worktrees/PPM-12 && pnpm install
+```
+
+- **Place:** always `.claude/worktrees/<KEY>`. Git ignores this folder. A folder outside the repository is lost when the dev container is rebuilt.
+- **Notes:** each worktree has its own `.sdlc/` folder.
+- **After the merge:** remove it with `git worktree remove .claude/worktrees/<KEY>`. Git stops if there are changes that are not committed. Do not use `--force`.
+
+A worktree separates files, packages and build results. It does not separate ports, databases or Azure. When the app has them, each worktree needs its own ports and its own database, and local work uses a fake AI service.
 
 ## The Jira key connects everything
 

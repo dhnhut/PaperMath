@@ -2,6 +2,7 @@
 CLAUDE.md
 
 .claude/settings.local.json
+.claude/worktrees/
 
 # Notes and evidence for the issue in progress
 .sdlc/

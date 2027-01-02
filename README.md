@@ -9,4 +9,5 @@ A parent prints a worksheet, the child writes on paper, and the parent takes a p
 **Planned stack:** C# with ASP.NET Core on .NET 10, React, Azure Container Apps, Azure SQL, Azure Content Understanding and Microsoft Foundry.
 
 - [Design, commands and rules](AGENTS.md)
+- [How we build it, from idea to release](docs/sdlc.md)
 - [Why .NET on Azure](docs/adr/0001-dotnet-on-azure.md)

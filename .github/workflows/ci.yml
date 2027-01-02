@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # The pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # The steps are skipped until PaperMath.slnx is on main. The job still
+  # passes, so it can be a required check from the first day.
+  dotnet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        if: hashFiles('PaperMath.slnx') != ''
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build
+        if: hashFiles('PaperMath.slnx') != ''
+      - run: dotnet test --no-build
+        if: hashFiles('PaperMath.slnx') != ''
+      - run: dotnet format --verify-no-changes --no-restore
+        if: hashFiles('PaperMath.slnx') != ''

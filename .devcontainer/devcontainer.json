@@ -16,13 +16,15 @@
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
   "mounts": [
-    "source=paper-math-claude,target=/home/vscode/.claude,type=volume"
+    "source=paper-math-claude,target=/home/vscode/.claude,type=volume",
+    "source=paper-math-gh,target=/home/vscode/.gh-config,type=volume"
   ],
   "containerEnv": {
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "GH_CONFIG_DIR": "/home/vscode/.gh-config"
   },
   "remoteUser": "vscode",
-  "onCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude",
+  "onCreateCommand": "sudo chown vscode:vscode /home/vscode/.claude /home/vscode/.gh-config",
   "postCreateCommand": "bash .devcontainer/postCreate.sh",
   "customizations": {
     "vscode": {
